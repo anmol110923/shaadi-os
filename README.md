@@ -27,4 +27,6 @@ Links use the site address you are on when you send them, so send invites from t
 
 ## Deploy
 
-Vercel: import the repo, framework preset **Other**, no build command. It deploys as is.
+GitHub Pages, served from the root of `main` (Settings > Pages > Deploy from a branch). There is no build step, and every push to `main` redeploys.
+
+Live: https://anmol110923.github.io/shaadi-os/
