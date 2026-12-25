@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shaadi OS</title>
+<meta name="description" content="A wedding planner app for Indian weddings that keeps functions like haldi, mehendi, sangeet, shaadi and reception, the guest list with family and side, RSVPs, vendors, payments due and budget in one place. Hosts send each guest a personal WhatsApp invite with their functions and an RSVP page. Rani pink and marigold design with a garland header, built for phones. Also called a wedding organiser, guest list and RSVP tracker, or shaadi budget planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#160a10);--ink:light-dark(#24121b,#f7e8ee);--mute:light-dark(#6f5864,#c2a6b3);
+--card:light-dark(#ffffff,#22111a);--line:light-dark(#f0dfe6,#3b2431);--soft:light-dark(#fdf2f6,#2b1520);
+--rani:light-dark(#a3124f,#6a0c37);--rani2:light-dark(#a3124f,#f06a9f);--gold:#f6a400;--gold2:light-dark(#9a6200,#ffc53d);
+--yes:light-dark(#17703f,#62d394);--yesbg:light-dark(#e3f5ea,#123222);--no:light-dark(#b42318,#ff8f85);--nobg:light-dark(#fde8e6,#3a1714);
+--pend:light-dark(#7a5d00,#ffd166);--pendbg:light-dark(#fff4d6,#33280c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--rani2)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* header */
+header{background:var(--rani);color:#fff;position:relative}
+.toran{display:block;width:100%;height:46px}
+.hero{max-width:1140px;margin:0 auto;padding:6px 16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:end}
+.hero .rt{display:grid;gap:10px;justify-items:end;align-self:start}
+.hero h1{font-size:clamp(34px,7vw,52px)}
+.hero .sub{opacity:.9;margin-top:6px;font-size:16px}
+.count{text-align:center;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 18px;min-width:120px}
+.count b{display:block;font:400 40px/1 "Rozha One",serif;color:var(--gold)}
+.count span{font-size:14px;opacity:.9}
+.topbar{display:flex;gap:6px;align-items:center}
+.icon{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.icon svg{width:22px;height:22px}
+
+/* tabs */
+nav.tabs{display:flex;gap:4px;max-width:1140px;margin:0 auto;padding:0 12px}
+nav.tabs button{flex:1;border:0;background:none;color:rgba(255,255,255,.8);padding:12px 6px 14px;font-weight:600;border-bottom:3px solid transparent;min-height:48px}
+nav.tabs button[aria-current=true]{color:#fff;border-bottom-color:var(--gold)}
+@media(max-width:700px){
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--rani);padding:0 4px env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+ nav.tabs button{border-bottom:0;border-top:3px solid transparent;font-size:14px;padding:10px 2px}
+ nav.tabs button[aria-current=true]{border-top-color:var(--gold)}
+ main{padding-bottom:90px!important}
+}
+
+main{max-width:1140px;margin:0 auto;padding:20px 16px 40px}
+section.view{display:grid;gap:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar h2{font-size:30px;flex:1 1 auto}
+.btn{min-height:44px;border-radius:12px;padding:8px 16px;border:1px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--rani);border-color:var(--rani);color:#fff}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:10px}
+.btn.ghost{background:none}
+.btn.danger{color:var(--no);border-color:var(--no);background:none}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.stat{background:var(--soft);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:400 32px/1.1 "Rozha One",serif;color:var(--rani2)}
+.stat span{font-size:14px;color:var(--mute)}
+.stat small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.cols>div{display:grid;gap:12px}
+h3{font-size:22px}
+.muted{color:var(--mute);font-size:14px}
+.ev{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ev i{align-self:stretch;border-radius:6px}
+.ev h4{margin:0;font-size:18px}
+.meter{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter span{display:block;height:100%;background:var(--yes);border-radius:6px}
+.meter.money span{background:var(--gold)}
+.meter.over span{background:var(--no)}
+.big{font:400 26px/1 "Rozha One",serif;text-align:right}
+.pay{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pay:first-of-type{border-top:0}
+.pay .w{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.tag.late{background:var(--nobg);color:var(--no)}
+.tag.soon{background:var(--pendbg);color:var(--pend)}
+.tag.ok{background:var(--yesbg);color:var(--yes)}
+
+/* guests */
+.filters{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+.summary{display:flex;gap:8px;flex-wrap:wrap}
+.fam{display:grid;gap:8px}
+.fam>h4{margin:6px 0 0;font-size:15px;color:var(--mute);font-weight:600;display:flex;gap:8px;align-items:center}
+.g{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.g .nm{font-weight:700;font-size:17px}
+.g .meta{font-size:14px;color:var(--mute)}
+.g .acts{display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end}
+.chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;border-radius:999px;border:1px solid var(--line);padding:4px 12px;font-size:14px;font-weight:600;background:var(--soft);color:var(--mute);display:inline-flex;gap:6px;align-items:center}
+.chip.yes{background:var(--yesbg);color:var(--yes);border-color:transparent}
+.chip.no{background:var(--nobg);color:var(--no);border-color:transparent;text-decoration:line-through}
+.chip .d{width:8px;height:8px;border-radius:50%;background:currentColor}
+.side{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.side.bride{background:light-dark(#fde4ef,#4a1530);color:var(--rani2)}
+.side.groom{background:light-dark(#fff1cc,#3d2c06);color:var(--gold2)}
+
+/* vendors */
+.v{display:grid;gap:10px}
+.v .top{display:flex;gap:10px;align-items:flex-start}
+.v .top .w{flex:1}
+.v h4{margin:0;font-size:18px}
+.inst{display:flex;gap:10px;align-items:center;font-size:15px;padding:6px 0;border-top:1px dashed var(--line)}
+.inst .w{flex:1}
+.check{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:none;display:grid;place-items:center;flex:none}
+.check.on{background:var(--yes);border-color:var(--yes);color:#fff}
+
+/* budget */
+.brow{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.brow.head{border-top:0;font-size:13px;color:var(--mute);font-weight:600}
+.brow .n{text-align:right;font-variant-numeric:tabular-nums}
+.brow .meter{grid-column:1/-1;margin:0}
+@media(max-width:600px){.brow{grid-template-columns:1fr 1fr 1fr}.brow>:first-child{grid-column:1/-1;font-weight:700}.brow.head>:first-child{display:none}.brow .n{text-align:left}}
+
+.empty{text-align:center;padding:40px 16px;display:grid;gap:12px;justify-items:center}
+.empty h2{font-size:32px}
+
+dialog{overflow:auto;border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(30,5,15,.55)}
+dialog form{display:grid;gap:14px;padding:20px}
+dialog h2{font-size:28px}
+.dfoot{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card);padding-top:8px}
+.dfoot .sp{flex:1}
+.evpick{display:flex;flex-wrap:wrap;gap:8px}
+.evpick label{display:flex;flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink);min-height:40px}
+.evpick input{width:18px;min-height:18px;height:18px;margin:0}
+.irow{display:grid;grid-template-columns:1.3fr 1fr 1.2fr auto auto;gap:6px;align-items:center}
+.irow input[type=checkbox]{width:22px;min-height:22px;height:22px}
+@media(max-width:520px){.irow{grid-template-columns:1fr 1fr}.irow .lbl{grid-column:1/-1}}
+.help{font-size:14px;color:var(--mute);background:var(--soft);border-radius:12px;padding:10px 12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;max-width:90vw}
+.sample{font-size:13px;color:var(--mute)}
+.note{margin-bottom:18px;background:var(--pendbg);color:var(--pend);border-radius:12px;padding:10px 14px;font-size:14px}
+
+/* invite page */
+#inv{min-height:100vh;background:var(--rani);color:#fff;padding-bottom:40px}
+#inv .wrap{max-width:560px;margin:0 auto;padding:10px 16px;display:grid;gap:16px}
+#inv .head{text-align:center;padding:10px 0 4px}
+#inv .head h1{font-size:clamp(40px,11vw,60px);color:var(--gold)}
+#inv .head p{margin:6px 0;opacity:.92}
+#inv .card{color:var(--ink)}
+#inv .ievt{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+#inv .ievt:first-of-type{border-top:0}
+#inv .ievt h4{margin:0;font:400 24px/1.1 "Rozha One",serif;color:var(--rani2)}
+.choice{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:none;min-height:40px;padding:4px 12px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true].y{background:var(--yes);color:#fff}
+.seg button[aria-pressed=true].n{background:var(--no);color:#fff}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;font-weight:700}
+.step output{min-width:40px;text-align:center;font:400 28px/1 "Rozha One",serif}
+@media(prefers-reduced-motion:no-preference){.g,.ev,.card{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="toranTile" viewBox="0 0 80 46">
+   <path d="M0 6 Q20 16 40 6 T80 6" fill="none" stroke="#f9c74f" stroke-width="2"/>
+   <line x1="20" y1="11" x2="20" y2="30" stroke="#f9c74f" stroke-width="1.5"/>
+   <circle cx="20" cy="20" r="5.5" fill="#f6a400"/><circle cx="20" cy="20" r="2.2" fill="#c96a00"/>
+   <circle cx="20" cy="33" r="7" fill="#ff8a00"/><circle cx="20" cy="33" r="3" fill="#d35400"/>
+   <path d="M40 6 C34 14 34 22 40 30 C46 22 46 14 40 6Z" fill="#3f8f45"/>
+   <path d="M40 8 L40 28" stroke="#2c6a31" stroke-width="1"/>
+   <line x1="60" y1="11" x2="60" y2="24" stroke="#f9c74f" stroke-width="1.5"/>
+   <circle cx="60" cy="27" r="6" fill="#ffd166"/><circle cx="60" cy="27" r="2.4" fill="#f6a400"/>
+  </symbol>
+  <pattern id="toranPat" width="80" height="46" patternUnits="userSpaceOnUse"><use href="#toranTile" width="80" height="46"/></pattern>
+ </defs>
+</svg>
+
+<div id="app">
+<header>
+ <svg class="toran" aria-hidden="true"><rect width="100%" height="46" fill="url(#toranPat)"/></svg>
+ <div class="hero">
+  <div class="names"><h1 id="couple">Shaadi OS</h1><div class="sub" id="dateline">Date abhi tay nahi</div></div>
+  <div class="rt">
+  <div class="topbar">
+  <button class="icon" id="gear" aria-label="Wedding settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </div>
+  <div class="count" id="countbox" hidden><b id="days">0</b><span id="dayslbl">din baaki</span></div>
+  </div>
+ </div>
+ <nav class="tabs" aria-label="Sections">
+  <button data-tab="home" aria-current="true">Home</button>
+  <button data-tab="events">Functions</button>
+  <button data-tab="guests">Guests</button>
+  <button data-tab="vendors">Vendors</button>
+  <button data-tab="budget">Budget</button>
+ </nav>
+</header>
+
+<main>
+ <div class="note" id="localnote">Yeh data sirf isi browser mein save hota hai. <button class="btn sm" data-act="exportData">Backup download karo</button></div>
+
+ <section class="view" id="v-empty" hidden>
+  <div class="empty">
+   <h2>Shaadi ki planning yahan se shuru</h2>
+   <p class="muted">Couple ke naam aur date daaliye, phir functions, guests aur vendors add karte jaiye.</p>
+   <div class="bar" style="justify-content:center">
+    <button class="btn pri" data-act="settings">Wedding details daalo</button>
+    <button class="btn" data-act="defaultEvents">Haldi se Reception tak functions add karo</button>
+    <button class="btn" data-act="importData">Backup se wapas lao</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-home">
+  <div class="stats" id="homeStats"></div>
+  <div class="cols">
+   <div><div class="bar"><h3 style="flex:1">Functions</h3><button class="btn sm" data-act="tab" data-id="events">Sab dekho</button></div><div id="homeEvents" style="display:grid;gap:10px"></div></div>
+   <div><div class="bar"><h3 style="flex:1">Payments aage</h3><button class="btn sm" data-act="tab" data-id="vendors">Vendors</button></div><div class="card" id="homePays"></div>
+   <div class="card" id="homeTodo"></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-events" hidden>
+  <div class="bar"><h2>Functions</h2><button class="btn pri" data-act="addEvent">+ Function</button></div>
+  <div id="evList" style="display:grid;gap:10px"></div>
+ </section>
+
+ <section class="view" id="v-guests" hidden>
+  <div class="bar"><h2>Guest list</h2><button class="btn" data-act="bulk">Bulk add</button><button class="btn pri" data-act="addGuest">+ Guest</button></div>
+  <div class="filters">
+   <input id="fq" type="search" placeholder="Naam, family ya phone se dhundo" aria-label="Search guests">
+   <select id="fside" aria-label="Side"><option value="all">Dono side</option><option value="bride">Ladki wale</option><option value="groom">Ladke wale</option></select>
+   <select id="fev" aria-label="Function"><option value="all">Sab functions</option></select>
+   <select id="fst" aria-label="Status"><option value="all">Sab status</option><option value="unsent">Invite nahi gaya</option><option value="pending">Reply pending</option><option value="yes">Aa rahe hain</option><option value="no">Nahi aa rahe</option></select>
+  </div>
+  <div class="summary" id="gSum"></div>
+  <div id="gList" style="display:grid;gap:14px"></div>
+ </section>
+
+ <section class="view" id="v-vendors" hidden>
+  <div class="bar"><h2>Vendors</h2><button class="btn pri" data-act="addVendor">+ Vendor</button></div>
+  <div class="stats" id="vStats"></div>
+  <div class="cols" id="vList"></div>
+ </section>
+
+ <section class="view" id="v-budget" hidden>
+  <div class="bar"><h2>Budget</h2><button class="btn pri" data-act="budget">Budget edit karo</button></div>
+  <div class="stats" id="bStats"></div>
+  <div class="card" id="bTable"></div>
+  <p class="muted">Committed matlab vendors ke saath tay hui total amount. Paid matlab jo installments paid mark ki hain.</p>
+ </section>
+</main>
+</div>
+
+<section id="inv" hidden></section>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="impfile" accept="application/json,.json" aria-label="Backup file" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+const S={meta:{},events:{},guests:{},vendors:{}};
+let tab='home',cur=null;
+const ui={q:'',side:'all',ev:'all',st:'all'};
+const CATS=['Venue','Catering','Decor','Photography','Makeup','Mehendi artist','DJ & Music','Clothes & Jewellery','Invites & Gifts','Travel & Stay','Pandit & Rituals','Misc'];
+const EVNAMES=['Roka','Sagai','Haldi','Mehendi','Sangeet','Cocktail','Shaadi','Reception'];
+const EVCOL={Roka:'#e85d75',Sagai:'#e85d75',Haldi:'#f6c000',Mehendi:'#3f8f45',Sangeet:'#7b3fbf',Cocktail:'#1f6fb2',Shaadi:'#c1121f',Reception:'#d4a017'};
+const colOf=e=>e.color||EVCOL[e.name]||'#a3124f';
+
+/* dates & money */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d):null};
+const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'Date abhi tay nahi'};
+const fmtDY=s=>{const d=pd(s);return d?d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):''};
+const fmtT=t=>{if(!t)return'';const[h,m]=String(t).split(':').map(Number);if(isNaN(h))return'';return((h%12)||12)+':'+String(m||0).padStart(2,'0')+(h<12?' AM':' PM')};
+const daysTo=s=>{const d=pd(s);if(!d)return null;return Math.round((d-pd(today()))/864e5)};
+const rs=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const rsS=n=>{n=Math.round(n||0);if(n>=1e7)return'₹'+(n/1e7).toFixed(n%1e7?2:0).replace(/\.?0+$/,'')+' Cr';if(n>=1e5)return'₹'+(n/1e5).toFixed(2).replace(/\.?0+$/,'')+' L';return rs(n)};
+const phoneDigits=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='91'+d;if(d.length===11&&d[0]==='0')d='91'+d.slice(1);return d};
+
+/* lists */
+const evList=()=>Object.entries(S.events).map(([id,e])=>({...e,id})).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'').localeCompare(b.time||'')||(a.order||0)-(b.order||0));
+const gList=()=>Object.entries(S.guests).map(([id,g])=>({...g,id}));
+const vList=()=>Object.entries(S.vendors).map(([id,v])=>({...v,id}));
+const heads=g=>Math.max(1,Math.round(num(g.count))||1);
+const coupleName=()=>{const m=S.meta;return(m.bride||m.groom)?`${m.bride||'Dulhan'} & ${m.groom||'Dulha'}`:'Shaadi OS'};
+const mainDate=()=>S.meta.date||(evList().find(e=>/shaadi|wedding|phere/i.test(e.name||''))||evList()[0]||{}).date||'';
+function evStats(id){let inv=0,invH=0,yes=0,yesH=0,no=0,pend=0;for(const g of gList()){if(!(g.events||[]).includes(id))continue;inv++;invH+=heads(g);const r=(g.rsvp||{})[id];if(r==='yes'){yes++;yesH+=heads(g)}else if(r==='no')no++;else pend++}return{inv,invH,yes,yesH,no,pend}}
+function vPaid(v){return(v.pays||[]).filter(p=>p.paid).reduce((a,p)=>a+num(p.amt),0)}
+function allPays(){const o=[];for(const v of vList())for(const p of v.pays||[])o.push({...p,vid:v.id,vname:v.name,cat:v.cat});return o}
+const cats=()=>{const c=S.meta.cats||{};const set=new Set([...Object.keys(c),...vList().map(v=>v.cat).filter(Boolean)]);if(!set.size)CATS.forEach(x=>set.add(x));return[...set]};
+const planned=()=>num(S.meta.budget)||Object.values(S.meta.cats||{}).reduce((a,b)=>a+num(b),0);
+
+/* toast */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+/* store: this browser's localStorage, one JSON document */
+const LS='shaadiOS.v1';
+const KEYS=['meta','events','guests','vendors'];
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+function setAll(d){for(const k of KEYS)S[k]=isObj(d?.[k])?d[k]:{}}
+function lsLoad(){let raw=null;try{raw=localStorage.getItem(LS);setAll(raw?JSON.parse(raw):{})}catch(e){setAll({});if(raw)try{localStorage.setItem(LS+'.corrupt',raw)}catch(_){}}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast('Save nahi hua: browser storage band ya full hai. Backup download kar lijiye.');return false}}
+function put(k,id,data){data=JSON.parse(JSON.stringify(data));if(k==='meta')S.meta=data;else S[k][id]=data;render();lsSave()}
+function del(k,id){delete S[k][id];render();lsSave()}
+/* another tab saved: take its copy, so neither tab overwrites the other with old data */
+addEventListener('storage',e=>{if(e.key===LS||e.key===null){lsLoad();render()}});
+
+/* backup */
+function exportData(){
+ const u=URL.createObjectURL(new Blob([JSON.stringify({app:'shaadi-os',v:1,...S},null,1)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=u;a.download=`shaadi-os-backup-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+}
+function cleanBackup(d){
+ if(!isObj(d)||!KEYS.some(k=>isObj(d[k])))throw new Error('not a backup');
+ const o={meta:isObj(d.meta)?d.meta:{}};
+ for(const k of KEYS.slice(1)){o[k]={};for(const[id,x]of Object.entries(isObj(d[k])?d[k]:{}))if(isObj(x))o[k][id]=x}
+ for(const g of Object.values(o.guests)){if(!Array.isArray(g.events))g.events=[];if(!isObj(g.rsvp))g.rsvp={}}
+ for(const v of Object.values(o.vendors))v.pays=Array.isArray(v.pays)?v.pays.filter(isObj):[];
+ return o;
+}
+$('#impfile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let d;try{d=cleanBackup(JSON.parse(await f.text()))}catch(_){toast('Yeh Shaadi OS ki backup file nahi lagti.');return}
+ if(KEYS.some(k=>Object.keys(S[k]).length)&&!confirm('Is browser ka abhi ka data hatakar backup wala data aa jayega. Theek hai?'))return;
+ setAll(d);cur=null;if(dlg.open)dlg.close();const ok=lsSave();render();if(ok)toast('Backup wapas aa gaya');
+};
+
+/* base32 invite packing */
+const A32='abcdefghijklmnopqrstuvwxyz234567';
+function b32e(bytes){let o='',bits=0,v=0;for(const b of bytes){v=(v<<8)|b;bits+=8;while(bits>=5){o+=A32[(v>>>(bits-5))&31];bits-=5}v&=(1<<bits)-1}if(bits)o+=A32[(v<<(5-bits))&31];return o}
+function b32d(s){const out=[];let bits=0,v=0;for(const c of s){const i=A32.indexOf(c);if(i<0)throw new Error('bad');v=(v<<5)|i;bits+=5;if(bits>=8){out.push((v>>>(bits-8))&255);bits-=8}v&=(1<<bits)-1}return new Uint8Array(out)}
+function packInvite(g){const m=S.meta;const evs=evList().filter(e=>(g.events||[]).includes(e.id));return b32e(new TextEncoder().encode(JSON.stringify({c:coupleName(),g:g.name,n:heads(g),h:phoneDigits(m.hostPhone),hn:m.host||'',d:mainDate(),e:evs.map(e=>[e.name||'',e.date||'',e.time||'',e.venue||'',e.dress||''])})))}
+/* invites open this same site; claude.ai links left over from the artifact version are ignored */
+const ownLink=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
+function inviteLink(g){let base=String(S.meta.link||'').trim().split('#')[0];if(!/^https:\/\//.test(base)||/^https:\/\/([^/]*\.)?claude\.ai\//.test(base))base=ownLink();return base?base+'#i-'+packInvite(g):''}
+function inviteText(g){const m=S.meta;const evs=evList().filter(e=>(g.events||[]).includes(e.id));
+ let t=`Namaste ${g.name} ji,\n\n${coupleName()} ki shaadi mein aapko${heads(g)>1?' aur parivaar ko':''} saadar amantran hai.\n\n`;
+ if(evs.length)t+='Aapke liye functions:\n'+evs.map(e=>`• ${e.name}: ${fmtD(e.date)}${e.time?', '+fmtT(e.time):''}${e.venue?', '+e.venue:''}${e.dress?' (Dress: '+e.dress+')':''}`).join('\n');
+ const link=inviteLink(g);
+ t+=link?`\n\nApna invite dekhiye aur RSVP kijiye:\n${link}`:`\n\nReply karke bata dijiye kitne log aa rahe hain aur kaun se functions mein.`;
+ if(m.note)t+='\n\n'+m.note;if(m.host)t+=`\n\n${m.host}`;return t}
+const waHref=(phone,text)=>{const d=phoneDigits(phone);return'https://wa.me/'+(d||'')+'?text='+encodeURIComponent(text||'')};
+
+/* ---------- render ---------- */
+function show(id,on){const e=$(id);if(e)e.hidden=!on}
+function render(){
+ if(location.hash.startsWith('#i-'))return;
+ const m=S.meta;
+ $('#couple').textContent=coupleName();
+ const md=mainDate();const dd=daysTo(md);
+ $('#dateline').textContent=(md?`${fmtDY(md)}${m.city?' · '+m.city:''}`:(m.city||'Date abhi tay nahi'));
+ $('#countbox').hidden=dd==null||dd<0;
+ if(dd!=null&&dd>=0){$('#days').textContent=dd===0?'Aaj':dd;$('#dayslbl').textContent=dd===0?'shaadi hai':'din baaki'}
+ const empty=!Object.keys(m).length&&!Object.keys(S.events).length&&!Object.keys(S.guests).length&&!Object.keys(S.vendors).length;
+ show('#v-empty',empty);
+ show('#localnote',!empty);
+ for(const t of['home','events','guests','vendors','budget'])show('#v-'+t,!empty&&tab===t);
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+ if(empty)return;
+ ({home:vHome,events:vEvents,guests:vGuests,vendors:vVendors,budget:vBudget})[tab]();
+}
+
+function vHome(){
+ const gs=gList(),evs=evList(),vs=vList();
+ const fam=new Set(gs.map(g=>(g.family||g.name||'').trim().toLowerCase())).size;
+ const invH=gs.reduce((a,g)=>a+heads(g),0);
+ const sent=gs.filter(g=>g.sent).length;
+ const yesG=gs.filter(g=>Object.values(g.rsvp||{}).includes('yes'));
+ const committed=vs.reduce((a,v)=>a+num(v.total),0),paid=vs.reduce((a,v)=>a+vPaid(v),0),plan=planned();
+ const unpaid=allPays().filter(p=>!p.paid&&num(p.amt)>0).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+ const due30=unpaid.filter(p=>{const d=daysTo(p.due);return d!=null&&d<=30}).reduce((a,p)=>a+num(p.amt),0);
+ $('#homeStats').innerHTML=[
+  [invH,'log invited',`${gs.length} invites, ${fam} families`],
+  [yesG.reduce((a,g)=>a+heads(g),0),'log confirmed',`${yesG.length} ne haan bola`],
+  [rsS(committed),'committed',plan?`${rsS(plan)} budget mein se`:'Budget set nahi'],
+  [rsS(due30),'agle 30 din mein dena',`${rsS(committed-paid)} total baaki`]
+ ].map(([b,s,x])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span><small>${esc(x)}</small></div>`).join('');
+ $('#homeEvents').innerHTML=evs.length?evs.map(e=>{const s=evStats(e.id);return`<div class="ev"><i style="background:${esc(colOf(e))}"></i><div><h4>${esc(e.name)}</h4><div class="muted">${esc(fmtD(e.date))}${e.time?' · '+esc(fmtT(e.time)):''}${e.venue?' · '+esc(e.venue):''}</div><div class="meter"><span style="width:${s.invH?Math.round(s.yesH/s.invH*100):0}%"></span></div></div><div class="big">${s.yesH}<div class="muted" style="font:400 13px Mukta">/${s.invH} log</div></div></div>`}).join(''):`<div class="card muted">Abhi koi function nahi. <button class="btn sm" data-act="addEvent">+ Function</button></div>`;
+ $('#homePays').innerHTML=unpaid.length?unpaid.slice(0,6).map(p=>{const d=daysTo(p.due);const tg=d==null?'':d<0?`<span class="tag late">${-d} din late</span>`:d<=14?`<span class="tag soon">${d===0?'Aaj':d+' din mein'}</span>`:`<span class="tag">${esc(fmtD(p.due))}</span>`;return`<div class="pay"><div class="w"><b>${esc(p.vname)}</b> <span class="muted">${esc(p.label||'Payment')}</span><div>${tg}</div></div><b>${rs(p.amt)}</b><button class="btn sm" data-act="payToggle" data-id="${esc(p.vid)}" data-p="${esc(p.id)}">Paid</button></div>`}).join(''):'<p class="muted" style="margin:0">Koi pending payment nahi.</p>';
+ const unsent=gs.filter(g=>!g.sent).length,pend=gs.filter(g=>g.sent&&(g.events||[]).some(id=>!(g.rsvp||{})[id])).length;
+ $('#homeTodo').innerHTML=`<h3 style="margin-bottom:8px">Aage kya karna hai</h3>
+  <div class="pay"><div class="w">${unsent} guests ko invite nahi gaya</div><button class="btn sm" data-act="goGuests" data-id="unsent">Bhejo</button></div>
+  <div class="pay"><div class="w">${pend} guests ka reply pending</div><button class="btn sm" data-act="goGuests" data-id="pending">Dekho</button></div>
+  <div class="pay"><div class="w">${sent} invites bhej diye</div><span class="tag ok">${gs.length?Math.round(sent/gs.length*100):0}%</span></div>`;
+}
+
+function vEvents(){
+ const evs=evList();
+ $('#evList').innerHTML=evs.length?evs.map(e=>{const s=evStats(e.id);return`<div class="ev"><i style="background:${esc(colOf(e))}"></i><div><h4>${esc(e.name)}</h4><div class="muted">${esc(fmtD(e.date))}${e.time?' · '+esc(fmtT(e.time)):''}</div>${e.venue?`<div class="muted">${esc(e.venue)}</div>`:''}${e.dress?`<div class="muted">Dress code: ${esc(e.dress)}</div>`:''}
+ <div class="summary" style="margin-top:6px"><span class="tag ok">${s.yes} haan · ${s.yesH} log</span><span class="tag late">${s.no} nahi</span><span class="tag soon">${s.pend} pending</span></div></div><button class="btn sm" data-act="editEvent" data-id="${esc(e.id)}">Edit</button></div>`}).join(''):`<div class="card muted">Koi function nahi. Upar se add karein.</div>`;
+}
+
+function guestMatch(g){
+ const q=ui.q.trim().toLowerCase();
+ if(q&&!`${g.name} ${g.family} ${g.phone} ${g.notes}`.toLowerCase().includes(q))return false;
+ if(ui.side!=='all'&&g.side!==ui.side)return false;
+ const evs=ui.ev==='all'?(g.events||[]):(g.events||[]).filter(x=>x===ui.ev);
+ if(ui.ev!=='all'&&!evs.length)return false;
+ const r=g.rsvp||{};
+ if(ui.st==='unsent')return!g.sent;
+ if(ui.st==='pending')return evs.some(id=>!r[id]);
+ if(ui.st==='yes')return evs.some(id=>r[id]==='yes');
+ if(ui.st==='no')return evs.length&&evs.every(id=>r[id]==='no');
+ return true;
+}
+function vGuests(){
+ const evs=evList();const em=Object.fromEntries(evs.map(e=>[e.id,e]));
+ const fev=$('#fev');const want=['all',...evs.map(e=>e.id)].join();
+ if(fev.dataset.k!==want){fev.innerHTML='<option value="all">Sab functions</option>'+evs.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');fev.dataset.k=want;if(!em[ui.ev])ui.ev='all';}
+ if(document.activeElement!==$('#fq'))$('#fq').value=ui.q;
+ fev.value=ui.ev;$('#fside').value=ui.side;$('#fst').value=ui.st;
+ const gs=gList().filter(guestMatch).sort((a,b)=>(a.family||a.name||'').localeCompare(b.family||b.name||'')||(a.name||'').localeCompare(b.name||''));
+ $('#gSum').innerHTML=`<span class="tag">${gs.length} invites</span><span class="tag">${gs.reduce((a,g)=>a+heads(g),0)} log</span>`+(ui.ev!=='all'?(()=>{const s=evStats(ui.ev);return`<span class="tag ok">${s.yesH} confirmed</span>`})():'');
+ const groups={};for(const g of gs){const k=(g.family||'Bina family').trim();(groups[k]=groups[k]||[]).push(g)}
+ $('#gList').innerHTML=gs.length?Object.entries(groups).map(([f,arr])=>`<div class="fam"><h4>${esc(f)} <span class="tag">${arr.reduce((a,g)=>a+heads(g),0)} log</span></h4>${arr.map(g=>{
+  const chips=(g.events||[]).filter(id=>em[id]).sort((a,b)=>evs.indexOf(em[a])-evs.indexOf(em[b])).map(id=>{const r=(g.rsvp||{})[id];return`<button class="chip ${r||''}" data-act="rsvp" data-id="${esc(g.id)}" data-ev="${esc(id)}" aria-label="${esc(em[id].name)}: ${r==='yes'?'aa rahe hain':r==='no'?'nahi aa rahe':'pending'}, badalne ke liye tap karein"><span class="d"></span>${esc(em[id].name)}</button>`}).join('');
+  return`<div class="g"><div><div class="nm">${esc(g.name)} ${heads(g)>1?`<span class="tag">${heads(g)} log</span>`:''}</div><div class="meta"><span class="side ${g.side==='groom'?'groom':'bride'}">${g.side==='groom'?'Ladke wale':'Ladki wale'}</span> ${g.phone?esc(g.phone):'Phone nahi'}${g.sent?' · invite gaya':''}</div></div>
+  <div class="acts"><a class="btn sm wa" href="${esc(waHref(g.phone,inviteText(g)))}" target="_blank" rel="noopener" data-act="sent" data-id="${esc(g.id)}">${g.sent?'Phir bhejo':'WhatsApp invite'}</a><button class="btn sm" data-act="editGuest" data-id="${esc(g.id)}">Edit</button></div>
+  <div class="chips">${chips||'<span class="muted">Koi function select nahi</span>'}</div></div>`}).join('')}</div>`).join(''):`<div class="card muted">Koi guest nahi mila.</div>`;
+}
+
+function vVendors(){
+ const vs=vList().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
+ const committed=vs.reduce((a,v)=>a+num(v.total),0),paid=vs.reduce((a,v)=>a+vPaid(v),0);
+ $('#vStats').innerHTML=[[vs.length,'vendors'],[rsS(committed),'total tay'],[rsS(paid),'paid'],[rsS(committed-paid),'baaki']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ $('#vList').innerHTML=vs.length?vs.map(v=>{const p=vPaid(v),t=num(v.total);return`<div class="card v"><div class="top"><div class="w"><h4>${esc(v.name)}</h4><div class="muted">${esc(v.cat||'Misc')}${v.contact?' · '+esc(v.contact):''}${v.phone?' · '+esc(v.phone):''}</div></div><button class="btn sm" data-act="editVendor" data-id="${esc(v.id)}">Edit</button></div>
+ <div><div class="bar" style="justify-content:space-between"><span><b>${rs(p)}</b> <span class="muted">paid of ${rs(t)}</span></span><span class="muted">${rs(t-p)} baaki</span></div><div class="meter money"><span style="width:${t?Math.min(100,Math.round(p/t*100)):0}%"></span></div></div>
+ ${(v.pays||[]).map(x=>{const d=daysTo(x.due);return`<div class="inst"><button type="button" class="check ${x.paid?'on':''}" data-act="payToggle" data-id="${esc(v.id)}" data-p="${esc(x.id)}" aria-label="${esc(x.label||'Payment')} ${x.paid?'paid hai':'paid mark karein'}">${x.paid?'✓':''}</button><div class="w">${esc(x.label||'Payment')}<div class="muted">${x.due?esc(fmtD(x.due)):'No due date'}${!x.paid&&d!=null&&d<0?' · <span class="tag late">late</span>':''}</div></div><b>${rs(x.amt)}</b></div>`}).join('')}
+ ${v.phone?`<div><a class="btn sm wa" href="${esc(waHref(v.phone,''))}" target="_blank" rel="noopener">WhatsApp ${esc(v.contact||v.name)}</a></div>`:''}
+ ${v.notes?`<div class="muted">${esc(v.notes)}</div>`:''}</div>`}).join(''):`<div class="card muted">Koi vendor nahi. Venue, caterer, photographer add karke shuru karein.</div>`;
+}
+
+function vBudget(){
+ const vs=vList(),c=S.meta.cats||{};const plan=planned();
+ const committed=vs.reduce((a,v)=>a+num(v.total),0),paid=vs.reduce((a,v)=>a+vPaid(v),0);
+ $('#bStats').innerHTML=[[rsS(plan),'total budget'],[rsS(committed),'committed',plan?Math.round(committed/plan*100)+'% budget ka':''],[rsS(paid),'paid'],[rsS(plan-committed),plan-committed<0?'budget se upar':'abhi bacha hai']].map(([b,s,x])=>`<div class="stat"><b style="${s==='budget se upar'?'color:var(--no)':''}">${esc(b)}</b><span>${esc(s)}</span>${x?`<small>${esc(x)}</small>`:''}</div>`).join('');
+ const rows=cats().map(k=>{const pl=num(c[k]),cm=vs.filter(v=>(v.cat||'Misc')===k).reduce((a,v)=>a+num(v.total),0),pa=vs.filter(v=>(v.cat||'Misc')===k).reduce((a,v)=>a+vPaid(v),0);return{k,pl,cm,pa}}).sort((a,b)=>Math.max(b.pl,b.cm)-Math.max(a.pl,a.cm));
+ $('#bTable').innerHTML=`<div class="brow head"><span>Category</span><span class="n">Planned</span><span class="n">Committed</span><span class="n">Paid</span></div>`+rows.map(r=>{const base=r.pl||r.cm;const over=r.pl&&r.cm>r.pl;return`<div class="brow"><span>${esc(r.k)}${over?' <span class="tag late">over</span>':''}</span><span class="n">${rs(r.pl)}</span><span class="n">${rs(r.cm)}</span><span class="n">${rs(r.pa)}</span><div class="meter money ${over?'over':''}"><span style="width:${base?Math.min(100,Math.round(r.cm/base*100)):0}%"></span></div></div>`}).join('');
+}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg'),form=$('#dform');
+function openDlg(kind,id,html,read,save,remove){
+ form.innerHTML=html+`<div class="dfoot">${remove?'<button type="button" class="btn danger" id="dDel">Delete</button>':''}<span class="sp"></span><button type="button" class="btn ghost" id="dCancel">Cancel</button><button type="submit" class="btn pri">Save</button></div>`;
+ cur={kind,id,read};
+ form.onsubmit=e=>{e.preventDefault();if(save(read())!==false){cur=null;dlg.close()}};
+ $('#dCancel').onclick=()=>{cur=null;dlg.close()};
+ if(remove){const b=$('#dDel');b.onclick=()=>{if(b.dataset.sure){remove();cur=null;dlg.close()}else{b.dataset.sure=1;b.textContent='Pakka? Delete karo'}}}
+ if(!dlg.open)dlg.showModal();
+}
+dlg.addEventListener('close',()=>{cur=null});
+const val=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):''};
+
+function openEvent(id,draft){
+ const e=draft||(id?{...S.events[id]}:{name:'',date:'',time:'',venue:'',dress:''});
+ openDlg('event',id,`<h2>${id?'Function edit':'Naya function'}</h2>
+  <label>Naam<input id="f-name" list="evnames" value="${esc(e.name)}" required placeholder="Mehendi"><datalist id="evnames">${EVNAMES.map(n=>`<option value="${n}">`).join('')}</datalist></label>
+  <div class="grid2"><label>Date<input id="f-date" type="date" value="${esc(e.date)}"></label><label>Time<input id="f-time" type="time" value="${esc(e.time)}"></label></div>
+  <label>Venue<input id="f-venue" value="${esc(e.venue)}" placeholder="Venue ka naam, city"></label>
+  <label>Dress code (optional)<input id="f-dress" value="${esc(e.dress)}" placeholder="Pastels, yellow, Indian formal"></label>`,
+  ()=>({...(id?S.events[id]:{}),name:val('f-name').trim(),date:val('f-date'),time:val('f-time'),venue:val('f-venue').trim(),dress:val('f-dress').trim()}),
+  d=>{if(!d.name){toast('Function ka naam daaliye');return false}put('events',id||uid(),d)},
+  id?()=>del('events',id):null);
+}
+
+function evPick(sel,prefix){return`<div class="evpick">${evList().map(e=>`<label><input type="checkbox" id="${prefix}${esc(e.id)}" ${sel.includes(e.id)?'checked':''}>${esc(e.name)}</label>`).join('')||'<span class="muted">Pehle functions add karein</span>'}</div>`}
+function openGuest(id,draft){
+ const g=draft||(id?{...S.guests[id]}:{name:'',family:'',side:ui.side==='groom'?'groom':'bride',phone:'',count:1,events:evList().map(e=>e.id),notes:''});
+ const families=[...new Set(gList().map(x=>x.family).filter(Boolean))];
+ openDlg('guest',id,`<h2>${id?'Guest edit':'Naya guest'}</h2>
+  <label>Naam<input id="f-name" value="${esc(g.name)}" required placeholder="Sharma Uncle"></label>
+  <div class="grid2"><label>Family / group<input id="f-family" list="fams" value="${esc(g.family)}" placeholder="Sharma family"><datalist id="fams">${families.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label>
+  <label>Side<select id="f-side"><option value="bride" ${g.side!=='groom'?'selected':''}>Ladki wale</option><option value="groom" ${g.side==='groom'?'selected':''}>Ladke wale</option></select></label></div>
+  <div class="grid2"><label>WhatsApp number<input id="f-phone" type="tel" inputmode="tel" value="${esc(g.phone)}" placeholder="98xxxxxxxx"></label><label>Kitne log<input id="f-count" type="number" min="1" inputmode="numeric" value="${esc(g.count||1)}"></label></div>
+  <label>Kaun se functions mein invite</label>${evPick(g.events||[],'f-ev-')}
+  <label>Notes<input id="f-notes" value="${esc(g.notes)}" placeholder="Veg, room chahiye, airport pickup"></label>
+  ${id?`<div class="bar"><button type="button" class="btn sm" id="copyMsg">Invite message copy karo</button><button type="button" class="btn sm" id="prevInv">Guest ka invite dekho</button>${g.sent?'<button type="button" class="btn sm" id="unsend">Sent hatao</button>':''}</div>`:''}`,
+  ()=>({...(id?S.guests[id]:{rsvp:{},sent:false}),name:val('f-name').trim(),family:val('f-family').trim(),side:val('f-side'),phone:val('f-phone').trim(),count:Math.max(1,Math.round(num(val('f-count')))||1),events:evList().filter(e=>val('f-ev-'+e.id)).map(e=>e.id),notes:val('f-notes').trim()}),
+  d=>{if(!d.name){toast('Naam daaliye');return false}const r={};for(const k of d.events)if(d.rsvp?.[k])r[k]=d.rsvp[k];d.rsvp=r;put('guests',id||uid(),d)},
+  id?()=>del('guests',id):null);
+ if(id){
+  $('#copyMsg').onclick=()=>{navigator.clipboard?.writeText(inviteText(cur.read())).then(()=>toast('Message copy ho gaya'),()=>toast('Copy nahi hua'))};
+  $('#prevInv').onclick=()=>{const g2=cur.read();cur=null;dlg.close();fromApp=true;location.hash='#i-'+packInvite(g2)};
+  const u=$('#unsend');if(u)u.onclick=()=>{const g2={...S.guests[id],sent:false};put('guests',id,g2);u.remove()};
+ }
+}
+
+function openBulk(draft){
+ const d=draft||{text:'',side:'bride',events:evList().map(e=>e.id)};
+ openDlg('bulk',null,`<h2>Bulk add guests</h2>
+  <p class="help">Har line mein ek guest: <b>Naam, phone, family, log</b>. Sirf naam bhi chalega.<br>Jaise: Rakesh Mehta, 9876543210, Mehta family, 4</p>
+  <label>Guests<textarea id="f-text" rows="8" placeholder="Rakesh Mehta, 9876543210, Mehta family, 4">${esc(d.text)}</textarea></label>
+  <label>Side<select id="f-side"><option value="bride" ${d.side!=='groom'?'selected':''}>Ladki wale</option><option value="groom" ${d.side==='groom'?'selected':''}>Ladke wale</option></select></label>
+  <label>Functions</label>${evPick(d.events,'f-ev-')}`,
+  ()=>({text:val('f-text'),side:val('f-side'),events:evList().filter(e=>val('f-ev-'+e.id)).map(e=>e.id)}),
+  x=>{const lines=x.text.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(!lines.length){toast('Kam se kam ek naam daaliye');return false}
+   for(const l of lines){const[p0,p1,p2,p3]=l.split(/\s*[,\t]\s*/);const ph=/\d{6,}/.test(p1||'')?p1:'';const fam=ph?p2:p1;const cnt=ph?p3:p2;
+    put('guests',uid(),{name:p0,phone:ph||'',family:(fam||'').trim(),count:Math.max(1,Math.round(num(cnt))||1),side:x.side,events:x.events,rsvp:{},sent:false,notes:''})}
+   toast(lines.length+' guests add ho gaye')});
+}
+
+function openVendor(id,draft){
+ const v=draft||(id?JSON.parse(JSON.stringify(S.vendors[id])):{name:'',cat:'Venue',contact:'',phone:'',total:'',notes:'',pays:[{id:uid(),label:'Advance',amt:'',due:'',paid:false}]});
+ v.pays=v.pays||[];
+ const rows=()=>v.pays.map((p,i)=>`<div class="irow"><input class="lbl" id="f-pl-${i}" value="${esc(p.label)}" placeholder="Advance" aria-label="Installment ${i+1} naam"><input id="f-pa-${i}" inputmode="numeric" value="${esc(p.amt)}" placeholder="₹" aria-label="Amount"><input id="f-pd-${i}" type="date" value="${esc(p.due)}" aria-label="Due date"><label style="flex-direction:row;display:flex;gap:4px;align-items:center;color:var(--ink)"><input type="checkbox" id="f-pp-${i}" ${p.paid?'checked':''}>Paid</label><button type="button" class="btn sm ghost" data-rm="${i}" aria-label="Installment hatao">✕</button></div>`).join('');
+ const readV=()=>({...(id?S.vendors[id]:{}),name:val('f-name').trim(),cat:val('f-cat'),contact:val('f-contact').trim(),phone:val('f-phone').trim(),total:num(val('f-total')),notes:val('f-notes').trim(),pays:v.pays.map((p,i)=>({id:p.id||uid(),label:val('f-pl-'+i).trim(),amt:num(val('f-pa-'+i)),due:val('f-pd-'+i),paid:!!val('f-pp-'+i)}))});
+ const cs=cats();if(v.cat&&!cs.includes(v.cat))cs.push(v.cat);
+ openDlg('vendor',id,`<h2>${id?'Vendor edit':'Naya vendor'}</h2>
+  <div class="grid2"><label>Naam<input id="f-name" value="${esc(v.name)}" required placeholder="Royal Caterers"></label><label>Category<select id="f-cat">${cs.map(c=>`<option ${c===v.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label>Contact person<input id="f-contact" value="${esc(v.contact)}"></label><label>Phone<input id="f-phone" type="tel" value="${esc(v.phone)}"></label></div>
+  <label>Total tay hua (₹)<input id="f-total" inputmode="numeric" value="${esc(v.total||'')}" placeholder="250000"></label>
+  <label>Installments</label><div id="irows" style="display:grid;gap:8px">${rows()}</div>
+  <div><button type="button" class="btn sm" id="addRow">+ Installment</button></div>
+  <label>Notes<input id="f-notes" value="${esc(v.notes)}"></label>`,
+  readV,
+  d=>{if(!d.name){toast('Vendor ka naam daaliye');return false}put('vendors',id||uid(),d)},
+  id?()=>del('vendors',id):null);
+ const sync=()=>{const r=readV();v.pays=r.pays;Object.assign(v,r)};
+ $('#addRow').onclick=()=>{sync();v.pays.push({id:uid(),label:'',amt:'',due:'',paid:false});$('#irows').innerHTML=rows()};
+ $('#irows').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;sync();v.pays.splice(+b.dataset.rm,1);$('#irows').innerHTML=rows()};
+}
+
+function openBudget(draft){
+ const c=draft||{budget:S.meta.budget||'',cats:Object.fromEntries(cats().map(k=>[k,(S.meta.cats||{})[k]||'']))};
+ const keys=Object.keys(c.cats);
+ openDlg('budget',null,`<h2>Budget</h2>
+  <label>Total budget (₹)<input id="f-budget" inputmode="numeric" value="${esc(c.budget)}" placeholder="Khaali chhodo toh categories ka total lagega"></label>
+  <div style="display:grid;gap:8px">${keys.map((k,i)=>`<label>${esc(k)}<input id="f-c-${i}" inputmode="numeric" value="${esc(c.cats[k])}" placeholder="₹"></label>`).join('')}</div>
+  <label>Nayi category<input id="f-newcat" placeholder="Jaise: Fireworks"></label>`,
+  ()=>{const o={};keys.forEach((k,i)=>o[k]=val('f-c-'+i));const n=val('f-newcat').trim();if(n&&!(n in o))o[n]='';return{budget:val('f-budget'),cats:o}},
+  d=>{const cc={};for(const[k,v]of Object.entries(d.cats))cc[k]=num(v);put('meta',null,{...S.meta,budget:num(d.budget),cats:cc})});
+}
+
+function openSettings(draft){
+ const m=draft||{...S.meta};
+ openDlg('settings',null,`<h2>Wedding details</h2>
+  <div class="grid2"><label>Dulhan ka naam<input id="f-bride" value="${esc(m.bride)}"></label><label>Dulhe ka naam<input id="f-groom" value="${esc(m.groom)}"></label></div>
+  <div class="grid2"><label>Shaadi ki date<input id="f-date" type="date" value="${esc(m.date)}"></label><label>City<input id="f-city" value="${esc(m.city)}"></label></div>
+  <div class="grid2"><label>Invite kiski taraf se<input id="f-host" value="${esc(m.host)}" placeholder="Sharma parivaar"></label><label>RSVP ke liye aapka WhatsApp<input id="f-hostPhone" type="tel" value="${esc(m.hostPhone)}" placeholder="98xxxxxxxx"></label></div>
+  <label>Invite message ke end mein note (optional)<input id="f-note" value="${esc(m.note)}" placeholder="Aapki upasthiti hamare liye ashirwad hai"></label>
+  <label>Guest invite page ka link (optional)<input id="f-link" type="url" value="${esc(m.link)}" placeholder="${esc(ownLink())}"></label>
+  <p class="help">Har guest ko apna personal invite page milta hai jahan se woh WhatsApp pe RSVP bhej sakte hain. Link khaali chhodo toh isi website ka link jayega. Guest ko sirf apne functions dikhte hain, guest list aur budget nahi.</p>
+  <p class="help">Saara data sirf isi browser mein save hota hai. Browser data clear karne ya phone badalne se pehle backup le lijiye.</p>
+  <div class="bar"><button type="button" class="btn sm" data-act="exportData">Backup download karo</button><button type="button" class="btn sm" data-act="importData">Backup se wapas lao</button></div>
+  <details><summary class="muted">Sab data saaf karo</summary><p class="muted">Saare functions, guests aur vendors delete ho jayenge.</p><button type="button" class="btn danger" id="wipe">Sab delete karo</button></details>`,
+  ()=>({...S.meta,bride:val('f-bride').trim(),groom:val('f-groom').trim(),date:val('f-date'),city:val('f-city').trim(),host:val('f-host').trim(),hostPhone:val('f-hostPhone').trim(),note:val('f-note').trim(),link:val('f-link').trim()}),
+  d=>{if(d.link&&!/^https:\/\//.test(d.link)){toast('Link https:// se shuru hona chahiye');return false}put('meta',null,d)});
+ const w=$('#wipe');w.onclick=()=>{if(!w.dataset.sure){w.dataset.sure=1;w.textContent='Pakka? Sab hamesha ke liye delete';return}cur=null;dlg.close();setAll({});lsSave();render();toast('Sab saaf ho gaya')};
+}
+
+/* ---------- actions ---------- */
+const acts={
+ exportData,importData:()=>$('#impfile').click(),
+ tab:id=>setTab(id),
+ settings:()=>openSettings(),
+ addEvent:()=>openEvent(null),editEvent:id=>openEvent(id),
+ addGuest:()=>openGuest(null),editGuest:id=>openGuest(id),bulk:()=>openBulk(),
+ addVendor:()=>openVendor(null),editVendor:id=>openVendor(id),
+ budget:()=>openBudget(),
+ goGuests:id=>{ui.st=id;ui.ev='all';setTab('guests')},
+ defaultEvents:()=>{['Haldi','Mehendi','Sangeet','Shaadi','Reception'].forEach((n,i)=>put('events',uid(),{name:n,date:'',time:'',venue:'',dress:'',order:i}));setTab('events')},
+ rsvp:(id,b)=>{const g=JSON.parse(JSON.stringify(S.guests[id]||{}));if(!g.name)return;const ev=b.dataset.ev;g.rsvp=g.rsvp||{};const r=g.rsvp[ev];if(!r)g.rsvp[ev]='yes';else if(r==='yes')g.rsvp[ev]='no';else delete g.rsvp[ev];put('guests',id,g)},
+ sent:id=>{const g=S.guests[id];if(g&&!g.sent)setTimeout(()=>put('guests',id,{...g,sent:true,sentAt:today()}),300)},
+ payToggle:(id,b)=>{const v=JSON.parse(JSON.stringify(S.vendors[id]||{}));if(!v.pays)return;const p=v.pays.find(x=>x.id===b.dataset.p);if(!p)return;p.paid=!p.paid;if(p.paid)p.paidOn=today();put('vendors',id,v)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.closest('#inv'))return;const f=acts[b.dataset.act];if(f)f(b.dataset.id,b,e)});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('#gear').onclick=()=>openSettings();
+function setTab(t){tab=t;render();window.scrollTo({top:0})}
+$('#fq').oninput=e=>{ui.q=e.target.value;vGuests()};
+$('#fside').onchange=e=>{ui.side=e.target.value;vGuests()};
+$('#fev').onchange=e=>{ui.ev=e.target.value;vGuests()};
+$('#fst').onchange=e=>{ui.st=e.target.value;vGuests()};
+
+/* ---------- guest invite page ---------- */
+let fromApp=false,inv=null,invState={n:1,ch:{},msg:''};
+function renderInvite(){
+ const code=location.hash.slice(3);const box=$('#inv');
+ $('#app').hidden=true;box.hidden=false;
+ try{inv=JSON.parse(new TextDecoder().decode(b32d(code)))}catch(e){inv=null}
+ const toran='<svg class="toran" aria-hidden="true"><rect width="100%" height="46" fill="url(#toranPat)"/></svg>';
+ if(!inv||!Array.isArray(inv.e)){box.innerHTML=toran+'<div class="wrap"><div class="head"><h1>Oops</h1><p>Yeh invite link adhoora lag raha hai. Jisne bheja hai unse dobara maang lijiye.</p></div></div>';return}
+ if(invState.key!==code){invState={key:code,n:Math.max(1,+inv.n||1),ch:{},msg:''};inv.e.forEach((_,i)=>invState.ch[i]='y')}
+ const d=daysTo(inv.d);
+ box.innerHTML=toran+`<div class="wrap">
+  ${fromApp?'<div><button class="btn sm" id="backApp">← Planner pe wapas</button></div>':''}
+  <div class="head"><p>Saadar amantran</p><h1>${esc(inv.c)}</h1>${inv.d?`<p>${esc(fmtDY(inv.d))}${d!=null&&d>=0?` · ${d} din baaki`:''}</p>`:''}</div>
+  <div class="card"><p style="margin:0 0 6px">Namaste <b>${esc(inv.g)}</b> ji,</p><p class="muted" style="margin:0">Aapke liye yeh functions hain. Neeche RSVP kar dijiye.</p>
+  ${inv.e.map(([n,dt,t,ven,dr])=>`<div class="ievt"><h4>${esc(n)}</h4><div>${esc(fmtD(dt))}${t?' · '+esc(fmtT(t)):''}</div>${ven?`<div class="muted">${esc(ven)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ven)}" target="_blank" rel="noopener">Map</a></div>`:''}${dr?`<div class="muted">Dress code: ${esc(dr)}</div>`:''}</div>`).join('')}</div>
+  <div class="card" style="display:grid;gap:10px"><h3>RSVP</h3>
+   <div class="choice" style="border-top:0"><span>Kitne log aayenge?</span><div class="step"><button type="button" id="rm" aria-label="Kam karo">−</button><output id="rn">${invState.n}</output><button type="button" id="rp" aria-label="Badhao">+</button></div></div>
+   ${inv.e.map(([n],i)=>`<div class="choice"><span>${esc(n)}</span><div class="seg" role="group" aria-label="${esc(n)}"><button type="button" class="y" data-i="${i}" data-v="y" aria-pressed="${invState.ch[i]==='y'}">Aayenge</button><button type="button" class="n" data-i="${i}" data-v="n" aria-pressed="${invState.ch[i]==='n'}">Nahi</button></div></div>`).join('')}
+   <label>Kuch kehna hai? (optional)<textarea id="rmsg" rows="2" placeholder="Hum 12 ko pahunch jayenge">${esc(invState.msg)}</textarea></label>
+   <a class="btn wa" id="rsend" target="_blank" rel="noopener" style="justify-content:center">WhatsApp pe RSVP bhejo</a>
+   <p class="muted" style="margin:0">Yeh button WhatsApp kholega jismein aapka jawab pehle se likha hoga. Bas send dabaiye.</p>
+  </div></div>`;
+ const upd=()=>{const lines=inv.e.map(([n],i)=>`• ${n}: ${invState.ch[i]==='y'?`Haan, ${invState.n} log`:'Nahi aa payenge'}`);const t=`Namaste! ${inv.g} here.\nRSVP for ${inv.c}:\n${lines.join('\n')}${invState.msg.trim()?'\n\n'+invState.msg.trim():''}`;$('#rsend').href='https://wa.me/'+(inv.h||'')+'?text='+encodeURIComponent(t);$('#rn').textContent=invState.n};
+ $('#rm').onclick=()=>{invState.n=Math.max(1,invState.n-1);upd()};
+ $('#rp').onclick=()=>{invState.n=Math.min(50,invState.n+1);upd()};
+ box.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{invState.ch[b.dataset.i]=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+ $('#rmsg').oninput=e=>{invState.msg=e.target.value;upd()};
+ const ba=$('#backApp');if(ba)ba.onclick=()=>{fromApp=false;history.replaceState(null,'',location.pathname+location.search);route()};
+ upd();
+}
+function route(){if(location.hash.startsWith('#i-'))renderInvite();else{$('#inv').hidden=true;$('#inv').innerHTML='';$('#app').hidden=false;render()}}
+addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+lsLoad();
+route();
+}
+</script>
+</body>
+</html>
